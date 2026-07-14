@@ -8,15 +8,27 @@ import re
 
 
 def extract_text_from_pdf(file_bytes: bytes) -> str:
-    """Extract text from PDF file bytes using PyMuPDF."""
+    """Extract text from PDF file bytes using PyMuPDF, falling back to pypdf if unavailable."""
     try:
-        import fitz  # PyMuPDF
-        doc = fitz.open(stream=file_bytes, filetype="pdf")
-        text = ""
-        for page in doc:
-            text += page.get_text()
-        doc.close()
-        return clean_text(text)
+        try:
+            import fitz  # PyMuPDF
+            doc = fitz.open(stream=file_bytes, filetype="pdf")
+            text = ""
+            for page in doc:
+                text += page.get_text()
+            doc.close()
+            return clean_text(text)
+        except ImportError:
+            # Fallback to pure Python pypdf library
+            import io
+            from pypdf import PdfReader
+            reader = PdfReader(io.BytesIO(file_bytes))
+            text = ""
+            for page in reader.pages:
+                page_text = page.extract_text()
+                if page_text:
+                    text += page_text + "\n"
+            return clean_text(text)
     except Exception as e:
         raise ValueError(f"Failed to extract text from PDF: {str(e)}")
 

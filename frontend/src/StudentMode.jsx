@@ -114,7 +114,6 @@ export default function StudentMode() {
             className={`upload-zone ${file ? "dragover" : ""}`}
             onDrop={handleDrop}
             onDragOver={(e) => e.preventDefault()}
-            onClick={() => fileInputRef.current.click()}
           >
             <input
               ref={fileInputRef}
